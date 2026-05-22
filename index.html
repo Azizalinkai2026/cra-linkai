@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LinkAI CRA</title>
+<style>
+/* ─── RESET & BASE ─────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8f7ff; color: #111827; min-height: 100vh; font-size: 14px; line-height: 1.5; }
+a, button { cursor: pointer; }
+input, select, button { font-family: inherit; font-size: inherit; }
+
+/* ─── VARIABLES ────────────────────────────────── */
+:root {
+  --purple:       #7c3aed;
+  --purple-dark:  #6d28d9;
+  --purple-light: #f5f3ff;
+  --purple-border:#c4b5fd;
+  --green:        #166534;
+  --green-bg:     #bbf7d0;
+  --green-light:  #f0fdf4;
+  --green-border: #86efac;
+  --orange:       #9a3412;
+  --orange-bg:    #fed7aa;
+  --orange-light: #fff7ed;
+  --blue:         #1e40af;
+  --blue-bg:      #bfdbfe;
+  --gray-50:      #f9fafb;
+  --gray-100:     #f3f4f6;
+  --gray-200:     #e5e7eb;
+  --gray-300:     #d1d5db;
+  --gray-400:     #9ca3af;
+  --gray-500:     #6b7280;
+  --gray-600:     #4b5563;
+  --gray-700:     #374151;
+  --gray-900:     #111827;
+  --shadow:       0 1px 4px rgba(0,0,0,.08), 0 0 0 1px rgba(0,0,0,.04);
+  --radius:       12px;
+  --radius-sm:    8px;
+}
+
+/* ─── LAYOUT ───────────────────────────────────── */
+.page { min-height: 100vh; background: #f8f7ff; }
+.container { max-width: 1100px; margin: 0 auto; padding: 0 1rem; }
+.py-8 { padding-top: 2rem; padding-bottom: 2rem; }
+
+/* ─── NAVBAR ───────────────────────────────────── */
+.navbar { background: #fff; border-bottom: 1px solid var(--gray-200); position: sticky; top: 0; z-index: 10; }
+.navbar-inner { display: flex; align-items: center; justify-content: space-between; padding: .75rem 1rem; max-width: 1100px; margin: 0 auto; }
+.navbar-left  { display: flex; align-items: center; gap: .5rem; }
+.logo { width: 32px; height: 32px; background: var(--purple); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 11px; flex-shrink: 0; }
+.navbar-title { font-weight: 700; color: var(--gray-900); font-size: .95rem; }
+.navbar-title span { color: var(--purple); font-weight: 400; }
+.navbar-sub { color: var(--gray-400); margin: 0 .3rem; }
+.navbar-page { color: var(--gray-500); font-size: .85rem; }
+.btn-back { color: var(--gray-500); font-size: .85rem; text-decoration: none; background: none; border: none; padding: .25rem .5rem; border-radius: 6px; transition: color .15s, background .15s; }
+.btn-back:hover { color: var(--purple); background: var(--purple-light); }
+
+/* ─── CARD ─────────────────────────────────────── */
+.card { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.5rem; margin-bottom: 1.25rem; }
+.card-title { font-size: 1rem; font-weight: 600; color: var(--gray-900); margin-bottom: 1rem; }
+
+/* ─── BUTTONS ──────────────────────────────────── */
+.btn { display: inline-flex; align-items: center; gap: .4rem; padding: .45rem 1rem; border-radius: var(--radius-sm); font-size: .875rem; font-weight: 500; border: none; transition: all .15s; white-space: nowrap; }
+.btn-primary   { background: var(--purple); color: #fff; }
+.btn-primary:hover { background: var(--purple-dark); }
+.btn-outline   { background: #fff; color: var(--gray-700); border: 1px solid var(--gray-300); }
+.btn-outline:hover { background: var(--gray-50); }
+.btn-outline-purple { background: #fff; color: var(--purple); border: 1px solid var(--purple-border); }
+.btn-outline-purple:hover { background: var(--purple-light); }
+.btn-danger    { background: none; color: #dc2626; border: none; font-size: .85rem; padding: 0; }
+.btn-danger:hover { text-decoration: underline; }
+.btn-link      { background: none; border: none; color: var(--purple); font-size: .85rem; padding: 0; }
+.btn-link:hover { text-decoration: underline; }
+.actions { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
+.actions-right { display: flex; gap: .75rem; margin-left: auto; }
+
+/* ─── FORM ─────────────────────────────────────── */
+.form-grid  { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.form-group { display: flex; flex-direction: column; }
+.form-label { font-size: .85rem; font-weight: 500; color: var(--gray-700); margin-bottom: .25rem; }
+.form-input, .form-select {
+  width: 100%; border: 1px solid var(--gray-300); border-radius: var(--radius-sm);
+  padding: .45rem .75rem; font-size: .875rem; outline: none;
+  transition: border-color .15s, box-shadow .15s; background: #fff;
+}
+.form-input:focus, .form-select:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(124,58,237,.12); }
+
+/* ─── BADGE ─────────────────────────────────────── */
+.badge { display: inline-block; padding: .2rem .7rem; border-radius: 9999px; font-size: .75rem; font-weight: 500; }
+.badge-draft    { background: var(--gray-100); color: var(--gray-600); }
+.badge-client   { background: #fef3c7; color: #92400e; }
+.badge-manager  { background: #dbeafe; color: #1d4ed8; }
+.badge-done     { background: #d1fae5; color: #065f46; }
+
+/* ─── TABLE ─────────────────────────────────────── */
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th { padding: .65rem 1rem; text-align: left; font-size: .75rem; font-weight: 600; color: var(--gray-500); text-transform: uppercase; letter-spacing: .04em; background: var(--gray-50); border-bottom: 1px solid var(--gray-200); }
+.data-table td { padding: .75rem 1rem; color: var(--gray-700); border-bottom: 1px solid var(--gray-100); }
+.data-table td.name { font-weight: 600; color: var(--gray-900); }
+.data-table tr.row-link { cursor: pointer; transition: background .1s; }
+.data-table tr.row-link:hover { background: var(--purple-light); }
+.data-table tr:last-child td { border-bottom: none; }
+.td-right { text-align: right; white-space: nowrap; }
+.empty-row td { text-align: center; padding: 3.5rem 1rem; color: var(--gray-400); font-style: italic; }
+.table-wrap { border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+
+/* ─── LEGEND ────────────────────────────────────── */
+.legend { background: var(--purple-light); border: 1px solid #ddd6fe; border-radius: var(--radius-sm); padding: 1rem; margin-top: 1.25rem; }
+.legend-title { font-size: .8rem; font-weight: 600; color: #5b21b6; margin-bottom: .5rem; }
+.legend-list { display: flex; flex-wrap: wrap; gap: 1rem; }
+.legend-item { display: flex; align-items: center; gap: .4rem; font-size: .8rem; color: var(--gray-600); }
+.pill { width: 24px; height: 24px; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: .7rem; font-weight: 700; }
+.pill-P { background: var(--green-bg);  color: var(--green); }
+.pill-A { background: var(--orange-bg); color: var(--orange); }
+.pill-I { background: var(--blue-bg);   color: var(--blue); }
+.pill-W { background: var(--gray-200);  color: var(--gray-500); }
+
+/* ─── CALENDAR GRID ────────────────────────────── */
+.grid-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.cra-table { border-collapse: collapse; font-size: .72rem; width: 100%; }
+.cra-table thead { background: #f5f3ff; }
+.cra-table th { padding: .25rem 0; text-align: center; font-weight: 600; color: var(--gray-600); font-size: .7rem; }
+.cra-table th.activity-head { text-align: left; padding-left: .5rem; min-width: 150px; font-size: .75rem; }
+.cra-table th.weekend-head { color: var(--gray-300); background: var(--gray-100); }
+.cra-table td.day-name { text-align: center; font-size: .65rem; color: var(--gray-400); padding: 0; }
+.cra-table td.day-name.we { color: var(--gray-300); }
+.cra-table td.row-label { padding: .3rem .5rem; font-size: .75rem; font-weight: 600; color: var(--gray-700); white-space: nowrap; background: var(--gray-50); border-top: 2px solid var(--gray-200); }
+.cra-table td.row-label.main { background: #fff; border-top: 1px solid var(--gray-200); font-weight: 500; color: var(--gray-700); max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+.cra-table td.total-cell { text-align: center; font-weight: 700; padding: 0 .5rem; background: #fff; }
+.cra-table tr.total-row td { background: var(--gray-100); border-top: 2px solid var(--gray-400); }
+.cra-table td.count-P { color: var(--green); }
+.cra-table td.count-A { color: var(--orange); }
+.cra-table td.count-I { color: var(--blue); }
+.cra-table td.count-T { color: var(--gray-900); }
+.cra-hint { font-size: .72rem; color: var(--gray-400); margin-top: .4rem; }
+
+.day-cell { width: 26px; min-width: 26px; height: 28px; text-align: center; vertical-align: middle; cursor: pointer; user-select: none; font-size: .72rem; font-weight: 700; border: 1px solid var(--gray-100); transition: opacity .1s; }
+.day-cell.weekend { background: var(--gray-100); color: var(--gray-400); cursor: default; font-weight: 400; }
+.day-cell.presence { background: var(--green-bg);  color: var(--green); }
+.day-cell.absence  { background: var(--orange-bg); color: var(--orange); }
+.day-cell.interne  { background: var(--blue-bg);   color: var(--blue); }
+.day-cell:hover:not(.weekend):not(.readonly) { opacity: .65; }
+.day-cell.readonly { cursor: default; }
+
+/* ─── STATS ─────────────────────────────────────── */
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1.25rem; }
+.stat-card { border-radius: var(--radius-sm); padding: 1rem; text-align: center; border: 1px solid transparent; }
+.stat-card.green  { background: var(--green-light);  border-color: var(--green-border); }
+.stat-card.orange { background: var(--orange-light); border-color: #fdba74; }
+.stat-card.purple { background: var(--purple-light); border-color: var(--purple-border); }
+.stat-label { font-size: .75rem; color: var(--gray-500); margin-bottom: .25rem; }
+.stat-value { font-size: 2rem; font-weight: 700; }
+.stat-value.green  { color: var(--green); }
+.stat-value.orange { color: var(--orange); }
+.stat-value.purple { color: var(--purple); }
+.stat-unit  { font-size: .72rem; color: var(--gray-400); margin-top: .1rem; }
+
+/* ─── INFO GRID ─────────────────────────────────── */
+.info-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .75rem; margin-bottom: 1.25rem; }
+.info-item { background: var(--gray-50); border-radius: var(--radius-sm); padding: .5rem .75rem; }
+.info-item-label { font-size: .7rem; color: var(--gray-500); margin-bottom: .1rem; }
+.info-item-val   { font-size: .875rem; font-weight: 600; color: var(--gray-900); }
+
+/* ─── VALIDATIONS ───────────────────────────────── */
+.sign-grid { display: flex; flex-wrap: wrap; gap: 1rem; }
+.sign-box  { flex: 1; min-width: 180px; border-radius: var(--radius-sm); padding: 1rem; border: 1px solid var(--gray-200); }
+.sign-box.done    { background: var(--green-light); border-color: var(--green-border); }
+.sign-box.active  { background: var(--purple-light); border-color: var(--purple-border); border-style: dashed; border-width: 2px; }
+.sign-box.waiting { background: var(--gray-50); }
+.sign-box-label   { font-size: .75rem; font-weight: 600; color: var(--gray-600); margin-bottom: .6rem; }
+.sign-box-name    { font-size: .875rem; font-weight: 600; color: var(--gray-900); }
+.sign-box-date    { font-size: .75rem; color: var(--gray-500); margin-top: .2rem; }
+.sign-ok          { display: flex; align-items: center; gap: .3rem; color: var(--green); font-size: .75rem; font-weight: 600; margin-top: .5rem; }
+.sign-waiting-txt { font-size: .75rem; color: var(--gray-400); font-style: italic; }
+.sign-input       { width: 100%; border: 1px solid var(--gray-300); border-radius: 6px; padding: .4rem .6rem; font-size: .85rem; outline: none; margin-bottom: .5rem; }
+.sign-input:focus { border-color: var(--purple); box-shadow: 0 0 0 2px rgba(124,58,237,.12); }
+.btn-sign { width: 100%; background: var(--purple); color: #fff; border: none; padding: .4rem; border-radius: 6px; font-size: .8rem; font-weight: 600; cursor: pointer; transition: background .15s; }
+.btn-sign:hover { background: var(--purple-dark); }
+
+/* ─── HEADER CRA ─────────────────────────────────── */
+.cra-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; }
+.cra-title  { font-size: 1.2rem; font-weight: 700; color: var(--gray-900); margin: .35rem 0 .2rem; }
+.cra-sub    { font-size: .875rem; color: var(--gray-500); }
+.brand-row  { display: flex; align-items: center; gap: .4rem; }
+.brand-name { font-size: .85rem; font-weight: 600; color: var(--gray-700); }
+
+/* ─── PAGE HEADER ────────────────────────────────── */
+.page-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+.page-head h1 { font-size: 1.5rem; font-weight: 700; color: var(--gray-900); }
+.page-head p  { font-size: .85rem; color: var(--gray-500); margin-top: .1rem; }
+
+/* ─── TOAST ──────────────────────────────────────── */
+#toast { position: fixed; bottom: 1.5rem; right: 1.5rem; background: var(--gray-900); color: #fff; padding: .55rem 1rem; border-radius: 8px; font-size: .875rem; box-shadow: 0 4px 12px rgba(0,0,0,.2); z-index: 100; opacity: 0; transition: opacity .3s; pointer-events: none; }
+
+/* ─── PRINT ──────────────────────────────────────── */
+@media print {
+  .no-print, .navbar { display: none !important; }
+  body, .page { background: #fff !important; }
+  .card { box-shadow: none !important; border: 1px solid #e5e7eb; }
+}
+
+/* ─── RESPONSIVE ─────────────────────────────────── */
+@media (max-width: 768px) {
+  .form-grid { grid-template-columns: 1fr 1fr; }
+  .info-grid { grid-template-columns: 1fr 1fr; }
+  .stats-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 500px) {
+  .form-grid { grid-template-columns: 1fr; }
+  .info-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+// ══════════════════════════════════════════════════
+//  ÉTAT & PERSISTANCE
+// ══════════════════════════════════════════════════
+const STORAGE_KEY = 'cra_linkai_v1';
+let state = { view: 'list', cras: [], current: null };
+
+function loadStorage() {
+  try { state.cras = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { state.cras = []; }
+}
+function saveStorage() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.cras)); }
+function upsertCRA(cra) {
+  const i = state.cras.findIndex(c => c.id === cra.id);
+  if (i >= 0) state.cras[i] = cra; else state.cras.unshift(cra);
+  saveStorage();
+}
+
+// ══════════════════════════════════════════════════
+//  UTILITAIRES
+// ══════════════════════════════════════════════════
+const MONTHS  = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+const DAYS_AB = ['Di','Lu','Ma','Me','Je','Ve','Sa'];
+
+function daysInMonth(y,m) { return new Date(y,m,0).getDate(); }
+function dayOfWeek(y,m,d) { return new Date(y,m-1,d).getDay(); }
+function isWeekend(y,m,d) { const w=dayOfWeek(y,m,d); return w===0||w===6; }
+function today()           { return new Date().toISOString().split('T')[0]; }
+function fmtDate(s)        { return s ? new Date(s).toLocaleDateString('fr-FR') : ''; }
+function fmtPeriod(m,y)    { return MONTHS[m-1]+' '+y; }
+function uid()             { return Date.now().toString(36)+Math.random().toString(36).slice(2); }
+function esc(s)            { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function workdays(y,m)     { let n=0; for(let d=1;d<=daysInMonth(y,m);d++) if(!isWeekend(y,m,d)) n++; return n; }
+
+// ══════════════════════════════════════════════════
+//  MODÈLE
+// ══════════════════════════════════════════════════
+function newCRA() {
+  const now = new Date();
+  return {
+    id: uid(), lastName:'', firstName:'', client:'', project:'', agence:'LINKAI',
+    period: { month: now.getMonth()+1, year: now.getFullYear() },
+    days: {},
+    validations: {
+      consultant: {name:'',date:'',signed:false},
+      client:     {name:'',date:'',signed:false},
+      manager:    {name:'',date:'',signed:false},
+    },
+    status: 'draft', createdAt: today()
+  };
+}
+
+function calcTotals(cra) {
+  let P=0,A=0,I=0;
+  const {year,month} = cra.period;
+  for(let d=1;d<=daysInMonth(year,month);d++) {
+    const v=cra.days[d]||'';
+    if(v==='P')P++; else if(v==='A')A++; else if(v==='I')I++;
+  }
+  return {P,A,I,total:P+A+I,workdays:workdays(year,month)};
+}
+
+// ══════════════════════════════════════════════════
+//  STATUTS
+// ══════════════════════════════════════════════════
+const S_LABEL = {draft:'Brouillon', pending_client:'En attente client', pending_manager:'En attente manager', validated:'Validé'};
+const S_CLASS = {draft:'badge-draft', pending_client:'badge-client', pending_manager:'badge-manager', validated:'badge-done'};
+
+// ══════════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════════
+function goto(view, cra) {
+  state.view = view;
+  if (cra !== undefined) state.current = cra;
+  render();
+}
+
+// ══════════════════════════════════════════════════
+//  SYNCHRO FORMULAIRE
+// ══════════════════════════════════════════════════
+function syncForm() {
+  const g = id => document.getElementById(id);
+  if (!g('f-last')) return;
+  const c = state.current;
+  c.lastName  = g('f-last').value.trim();
+  c.firstName = g('f-first').value.trim();
+  c.client    = g('f-client').value.trim();
+  c.project   = g('f-project').value.trim();
+  c.period.month = parseInt(g('f-month').value);
+  c.period.year  = parseInt(g('f-year').value);
+}
+
+// ══════════════════════════════════════════════════
+//  GRILLE CALENDRIER
+// ══════════════════════════════════════════════════
+function renderGrid(cra, editable) {
+  const {year, month} = cra.period;
+  const dim = daysInMonth(year, month);
+  const CYCLE = {'':'P', P:'A', A:'I', I:''};
+  const COLOR = {P:'presence', A:'absence', I:'interne', '':''};
+
+  // Ligne numéros de jours
+  let hNums = `<tr><th class="activity-head">Activité</th>`;
+  let hDays = `<tr><td></td>`;
+  for (let d=1; d<=dim; d++) {
+    const we = isWeekend(year,month,d);
+    hNums += `<th class="${we?'weekend-head':''}" style="width:26px">${d}</th>`;
+    hDays += `<td class="day-name${we?' we':''}">${DAYS_AB[dayOfWeek(year,month,d)]}</td>`;
+  }
+  hNums += `<th style="width:40px">Total</th></tr>`;
+  hDays += `<td></td></tr>`;
+
+  // Ligne activité principale
+  let totP=0,totA=0,totI=0;
+  let rowAct = `<tr><td class="row-label main">${esc(cra.project||'Activité principale')}</td>`;
+  for (let d=1; d<=dim; d++) {
+    const we = isWeekend(year,month,d);
+    const v  = cra.days[d]||'';
+    if(v==='P')totP++; else if(v==='A')totA++; else if(v==='I')totI++;
+    const cls = we ? 'weekend' : (COLOR[v]||'');
+    const ro  = (!editable||we) ? ' readonly' : '';
+    const click = (editable&&!we) ? `onclick="toggleDay(${d})"` : '';
+    rowAct += `<td class="day-cell ${cls}${ro}" ${click}>${v}</td>`;
+  }
+  rowAct += `<td class="total-cell">${totP+totA+totI}</td></tr>`;
+
+  // Lignes totaux
+  const mkRow = (label,key,val,cls) => {
+    let r = `<tr><td class="row-label">${label}</td>`;
+    for(let d=1;d<=dim;d++) {
+      const v=cra.days[d];
+      r += `<td class="day-cell readonly ${v===key?COLOR[key]:''}" style="${v!==key?'color:#d1d5db':''}">${v===key?'1':''}</td>`;
+    }
+    r += `<td class="total-cell ${cls}">${val}</td></tr>`;
+    return r;
+  };
+
+  return `
+  <div class="grid-wrap">
+    <table class="cra-table">
+      <thead>${hNums}${hDays}</thead>
+      <tbody>
+        ${rowAct}
+        ${mkRow('Production (Présence)','P',totP,'count-P')}
+        ${mkRow('Absence','A',totA,'count-A')}
+        ${mkRow('Interne','I',totI,'count-I')}
+        <tr class="total-row">
+          <td class="row-label">TOTAL</td>
+          ${Array.from({length:dim},()=>`<td class="day-cell readonly" style="background:var(--gray-100)"></td>`).join('')}
+          <td class="total-cell count-T">${totP+totA+totI}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="cra-hint">Nb jours ouvrés : ${workdays(year,month)}</p>
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════
+//  NAVBAR
+// ══════════════════════════════════════════════════
+function renderNavbar(sub) {
+  return `
+  <nav class="navbar no-print">
+    <div class="navbar-inner">
+      <div class="navbar-left">
+        <div class="logo">LA</div>
+        <span class="navbar-title">LinkAI <span>CRA</span></span>
+        ${sub ? `<span class="navbar-sub">›</span><span class="navbar-page">${sub}</span>` : ''}
+      </div>
+      <button class="btn-back" onclick="goto('list')">← Accueil</button>
+    </div>
+  </nav>`;
+}
+
+// ══════════════════════════════════════════════════
+//  VUE LISTE
+// ══════════════════════════════════════════════════
+function renderList() {
+  const rows = state.cras.length === 0
+    ? `<tr class="empty-row"><td colspan="6">Aucun CRA. Cliquez sur « + Nouveau CRA » pour commencer.</td></tr>`
+    : state.cras.map((c,i) => `
+      <tr class="row-link" onclick="viewCRA(${i})">
+        <td class="name">${esc(c.lastName)} ${esc(c.firstName)}</td>
+        <td>${esc(c.client)||'<span style="color:#d1d5db">—</span>'}</td>
+        <td>${fmtPeriod(c.period.month,c.period.year)}</td>
+        <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.project)||'<span style="color:#d1d5db">—</span>'}</td>
+        <td><span class="badge ${S_CLASS[c.status]}">${S_LABEL[c.status]}</span></td>
+        <td class="td-right">
+          <button class="btn-link" onclick="event.stopPropagation();editCRA(${i})">Modifier</button>
+          &nbsp;
+          <button class="btn-danger" onclick="event.stopPropagation();deleteCRA(${i})">Supprimer</button>
+        </td>
+      </tr>`).join('');
+
+  return `
+  <div class="page">
+    ${renderNavbar('')}
+    <div class="container py-8">
+      <div class="page-head">
+        <div>
+          <h1>Comptes Rendus d'Activité</h1>
+          <p>${state.cras.length} CRA(s) · Agence LinkAI</p>
+        </div>
+        <button class="btn btn-primary" onclick="startNew()">+ Nouveau CRA</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>Consultant</th><th>Client</th><th>Période</th>
+            <th>Projet</th><th>Statut</th><th style="text-align:right">Actions</th>
+          </tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+      <div class="legend">
+        <div class="legend-title">Légende</div>
+        <div class="legend-list">
+          <span class="legend-item"><span class="pill pill-P">P</span> Présence</span>
+          <span class="legend-item"><span class="pill pill-A">A</span> Absence</span>
+          <span class="legend-item"><span class="pill pill-I">I</span> Interne</span>
+          <span class="legend-item"><span class="pill pill-W">W</span> Week-end</span>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════
+//  VUE CRÉER / MODIFIER
+// ══════════════════════════════════════════════════
+function renderCreate() {
+  const c = state.current;
+  const now = new Date();
+  const years = [now.getFullYear()-1, now.getFullYear(), now.getFullYear()+1];
+
+  return `
+  <div class="page">
+    ${renderNavbar(state.cras.find(x=>x.id===c.id) ? 'Modifier le CRA' : 'Nouveau CRA')}
+    <div class="container py-8">
+
+      <div class="card">
+        <div class="card-title">Informations générales</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Nom *</label>
+            <input id="f-last" class="form-input" type="text" value="${esc(c.lastName)}" placeholder="Dupont">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Prénom *</label>
+            <input id="f-first" class="form-input" type="text" value="${esc(c.firstName)}" placeholder="Jean">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Client *</label>
+            <input id="f-client" class="form-input" type="text" value="${esc(c.client)}" placeholder="Nom du client">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Projet / Référence</label>
+            <input id="f-project" class="form-input" type="text" value="${esc(c.project)}" placeholder="Ex: Développement Front">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Mois</label>
+            <select id="f-month" class="form-select" onchange="onPeriodChange()">
+              ${MONTHS.map((m,i)=>`<option value="${i+1}" ${c.period.month===i+1?'selected':''}>${m}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Année</label>
+            <select id="f-year" class="form-select" onchange="onPeriodChange()">
+              ${years.map(y=>`<option value="${y}" ${c.period.year===y?'selected':''}>${y}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Saisie des jours</div>
+        <p style="font-size:.8rem;color:var(--gray-500);margin-bottom:.75rem">
+          Cliquez sur un jour pour le marquer :
+          <strong style="color:var(--green)">P</strong> Présence →
+          <strong style="color:var(--orange)">A</strong> Absence →
+          <strong style="color:var(--blue)">I</strong> Interne → vide.
+          Les week-ends sont grisés automatiquement.
+        </p>
+        <div id="grid-container">${renderGrid(c, true)}</div>
+      </div>
+
+      <div class="actions no-print">
+        <button class="btn btn-outline" onclick="goto('list')">Annuler</button>
+        <div class="actions-right">
+          <button class="btn btn-outline-purple" onclick="saveDraft()">Sauvegarder brouillon</button>
+          <button class="btn btn-primary" onclick="submitCRA()">Soumettre &amp; Signer →</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════
+//  VUE VISUALISER & SIGNER
+// ══════════════════════════════════════════════════
+function renderView() {
+  const c   = state.current;
+  const tot = calcTotals(c);
+  const v   = c.validations;
+
+  const box = (key, label) => {
+    const val = v[key];
+    const canSign = !val.signed && (
+      key==='consultant' ||
+      (key==='client'   && v.consultant.signed) ||
+      (key==='manager'  && v.client.signed)
+    );
+
+    if (val.signed) return `
+      <div class="sign-box done">
+        <div class="sign-box-label">${label}</div>
+        <div class="sign-box-name">${esc(val.name)}</div>
+        <div class="sign-box-date">Date : ${fmtDate(val.date)}</div>
+        <div class="sign-ok">
+          <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+          Validé
+        </div>
+      </div>`;
+
+    if (canSign) return `
+      <div class="sign-box active">
+        <div class="sign-box-label">${label}</div>
+        <input id="sig-${key}" class="sign-input" type="text" placeholder="Votre nom complet">
+        <button class="btn-sign" onclick="sign('${key}')">✍️ Signer &amp; Valider</button>
+      </div>`;
+
+    return `
+      <div class="sign-box waiting">
+        <div class="sign-box-label">${label}</div>
+        <div class="sign-waiting-txt">En attente de la validation précédente…</div>
+      </div>`;
+  };
+
+  const idx = state.cras.findIndex(x => x.id === c.id);
+
+  return `
+  <div class="page">
+    ${renderNavbar('Détail du CRA')}
+    <div class="container py-8">
+
+      <div class="card print-card">
+        <div class="cra-header">
+          <div>
+            <div class="brand-row">
+              <div class="logo">LA</div>
+              <span class="brand-name">LinkAI</span>
+            </div>
+            <div class="cra-title">Feuille des temps de ${esc(c.lastName.toUpperCase())} ${esc(c.firstName)}</div>
+            <div class="cra-sub">${fmtPeriod(c.period.month, c.period.year)}</div>
+          </div>
+          <span class="badge ${S_CLASS[c.status]}">${S_LABEL[c.status]}</span>
+        </div>
+
+        <div class="info-grid">
+          <div class="info-item"><div class="info-item-label">Période</div><div class="info-item-val">du 1 au ${daysInMonth(c.period.year,c.period.month)} ${fmtPeriod(c.period.month,c.period.year)}</div></div>
+          <div class="info-item"><div class="info-item-label">Agence</div><div class="info-item-val">${esc(c.agence)}</div></div>
+          <div class="info-item"><div class="info-item-label">Client</div><div class="info-item-val">${esc(c.client)}</div></div>
+          <div class="info-item"><div class="info-item-label">Projet</div><div class="info-item-val">${esc(c.project)||'—'}</div></div>
+        </div>
+
+        ${renderGrid(c, false)}
+
+        <div class="stats-grid">
+          <div class="stat-card green">
+            <div class="stat-label">Production</div>
+            <div class="stat-value green">${tot.P}</div>
+            <div class="stat-unit">jours</div>
+          </div>
+          <div class="stat-card orange">
+            <div class="stat-label">Absence</div>
+            <div class="stat-value orange">${tot.A}</div>
+            <div class="stat-unit">jours</div>
+          </div>
+          <div class="stat-card purple">
+            <div class="stat-label">TOTAL</div>
+            <div class="stat-value purple">${tot.total}</div>
+            <div class="stat-unit">u.o</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Validations</div>
+        <div class="sign-grid">
+          ${box('consultant','Validation 1 — Consultant')}
+          ${box('client','Validation 2 — Client')}
+          ${box('manager','Validation 3 — Manager LinkAI')}
+        </div>
+      </div>
+
+      <div class="actions no-print">
+        <div>
+          ${c.status==='draft' && idx>=0 ? `<button class="btn btn-outline" onclick="editCRA(${idx})">✏️ Modifier</button>` : ''}
+        </div>
+        <div class="actions-right">
+          ${c.status!=='draft'?`<button class="btn btn-outline" onclick="copyShareLink()">🔗 Copier le lien client</button>`:''}
+          <button class="btn btn-outline" onclick="window.print()">🖨️ Imprimer / PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════
+//  ACTIONS
+// ══════════════════════════════════════════════════
+function startNew()  { state.current = newCRA(); goto('create'); }
+function viewCRA(i)  { state.current = state.cras[i]; goto('view'); }
+function editCRA(i)  { state.current = JSON.parse(JSON.stringify(state.cras[i])); goto('create'); }
+
+function deleteCRA(i) {
+  if (!confirm('Supprimer ce CRA définitivement ?')) return;
+  state.cras.splice(i, 1);
+  saveStorage();
+  goto('list');
+}
+
+function toggleDay(d) {
+  syncForm();
+  const CYCLE = {'':'P', P:'A', A:'I', I:''};
+  const c = state.current;
+  c.days[d] = CYCLE[c.days[d]||''];
+  const wrap = document.getElementById('grid-container');
+  if (wrap) { wrap.innerHTML = renderGrid(c, true); return; }
+  render();
+}
+
+function onPeriodChange() {
+  const m = parseInt(document.getElementById('f-month').value);
+  const y = parseInt(document.getElementById('f-year').value);
+  syncForm();
+  state.current.period = {month:m, year:y};
+  state.current.days = {};
+  const wrap = document.getElementById('grid-container');
+  if (wrap) wrap.innerHTML = renderGrid(state.current, true);
+}
+
+function saveDraft() {
+  syncForm();
+  const c = state.current;
+  if (!c.lastName||!c.client) { alert('Renseignez au minimum le nom du consultant et le client.'); return; }
+  c.status = 'draft';
+  upsertCRA(c);
+  showToast('Brouillon sauvegardé.');
+  goto('list');
+}
+
+function submitCRA() {
+  syncForm();
+  const c = state.current;
+  if (!c.lastName||!c.client) { alert('Renseignez au minimum le nom du consultant et le client.'); return; }
+  if (Object.values(c.days).filter(v=>v).length===0) { alert('Saisissez au moins un jour avant de soumettre.'); return; }
+  c.status = 'pending_client';
+  upsertCRA(c);
+  state.current = state.cras.find(x=>x.id===c.id);
+  goto('view');
+}
+
+function sign(key) {
+  const input = document.getElementById('sig-'+key);
+  const name  = input?.value?.trim();
+  if (!name) { alert('Saisissez votre nom complet.'); return; }
+  const c = state.current;
+  c.validations[key] = {name, date:today(), signed:true};
+  if (key==='consultant') c.status='pending_client';
+  if (key==='client')     c.status='pending_manager';
+  if (key==='manager')    c.status='validated';
+  upsertCRA(c);
+  goto('view', c);
+}
+
+function copyShareLink() {
+  const c   = state.current;
+  const enc = btoa(unescape(encodeURIComponent(JSON.stringify(c))));
+  const url = location.origin + location.pathname + '#share=' + enc;
+  navigator.clipboard.writeText(url).then(
+    ()  => showToast('Lien copié ! Envoyez-le au client pour signature.'),
+    ()  => prompt('Copiez ce lien :', url)
+  );
+}
+
+function loadFromHash() {
+  if (!location.hash.startsWith('#share=')) return false;
+  try {
+    const cra = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(7)))));
+    state.current = cra;
+    goto('view');
+    return true;
+  } catch { return false; }
+}
+
+// ══════════════════════════════════════════════════
+//  UI HELPERS
+// ══════════════════════════════════════════════════
+function showToast(msg) {
+  let t = document.getElementById('toast');
+  if (!t) { t=document.createElement('div'); t.id='toast'; document.body.appendChild(t); }
+  t.textContent = msg;
+  t.style.opacity = '1';
+  clearTimeout(t._t);
+  t._t = setTimeout(()=>{ t.style.opacity='0'; }, 3000);
+}
+
+// ══════════════════════════════════════════════════
+//  RENDU PRINCIPAL
+// ══════════════════════════════════════════════════
+function render() {
+  const app = document.getElementById('app');
+  if (state.view==='list')   app.innerHTML = renderList();
+  if (state.view==='create') app.innerHTML = renderCreate();
+  if (state.view==='view')   app.innerHTML = renderView();
+}
+
+// ══════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════
+loadStorage();
+if (!loadFromHash()) render();
+</script>
+</body>
+</html>
